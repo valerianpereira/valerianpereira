@@ -874,6 +874,30 @@ footer .serial{color:var(--faint)}
   .row .dots{display:none}
   .row .when{width:100%}
 }
+/* ─────────── christmas: on only Dec 1 – Jan 6 (html.xmas set by script) ─────────── */
+/* ponytail: one random-flake svg tile sliding down = snow, no canvas/JS loop */
+html.xmas{--flake:#9DB8D3}
+@media (prefers-color-scheme:dark){html.xmas{--flake:#fff}}
+html.xmas body::after{
+  content:"";position:fixed;inset:0;z-index:50;pointer-events:none;
+  /* masked like pattern.svg so --flake picks the colour; two scales = near/far flakes */
+  background:var(--flake);opacity:.8;
+  -webkit-mask:url(/snow.svg) 0 0/400px 400px,url(/snow.svg) 130px 60px/260px 260px;
+  mask:url(/snow.svg) 0 0/400px 400px,url(/snow.svg) 130px 60px/260px 260px;
+  animation:snow 16s linear infinite;
+}
+/* each layer drops exactly one tile per loop: seamless, near flakes fall faster */
+@keyframes snow{to{-webkit-mask-position:0 400px,130px 320px;mask-position:0 400px,130px 320px}}
+html.xmas .mark b{position:relative;overflow:visible}
+html.xmas .mark b::before{ /* santa hat */
+  content:"";position:absolute;left:3px;top:-9px;width:20px;height:12px;
+  background:#C8102E;border-radius:12px 12px 0 0;transform:rotate(-14deg);
+  box-shadow:0 3px 0 -1px #fff;
+}
+html.xmas .mark b::after{
+  content:"";position:absolute;left:19px;top:-12px;width:6px;height:6px;border-radius:50%;background:#fff;
+}
+@media (prefers-reduced-motion:reduce){html.xmas body::after{animation:none}}
 @media (prefers-reduced-motion:reduce){
   html{scroll-behavior:auto}
   *,*::before,*::after{animation-duration:.001ms !important;animation-delay:0ms !important;transition-duration:.001ms !important}
@@ -881,7 +905,7 @@ footer .serial{color:var(--faint)}
   .row .dots::before{transform:scaleX(1)}
 }
 @media print{
-  body::before,.nav,.cta,.build::before,.more{display:none}
+  body::before,body::after,.nav,.cta,.build::before,.more{display:none}
   /* must out-specify html.has-console #console{display:block} */
   #console,html.has-console #console{display:none}
   /* the switch hides the CV on screen; printing must still yield the CV */
@@ -1287,6 +1311,11 @@ footer .serial{color:var(--faint)}
 <script src="console.js"></script>
 <script>
 document.documentElement.classList.add('js');
+
+// christmas theme: Dec 1 – Jan 6 only (?xmas forces it on for preview)
+var d = new Date();
+if (d.getMonth() === 11 || (d.getMonth() === 0 && d.getDate() <= 6) || /[?&]xmas\b/.test(location.search))
+  document.documentElement.classList.add('xmas');
 
 // mobile menu
 var burger = document.querySelector('.burger'), menu = document.getElementById('menu');
